@@ -1,0 +1,8 @@
+@use '../../../variables';
+
+.customkey-desc {
+  font-size: 0.8rem;
+  color: variables.$color-gray-600;
+  height: 30px;
+  padding-top: variables.$space-s;
+}

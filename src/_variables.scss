@@ -1,0 +1,50 @@
+@use 'sass:map';
+:root {
+  --header-height: 42px;
+  --key-height: 56px;
+  --key-width: 56px;
+}
+
+$font-xl: 140%;
+$font-l: 100%;
+$font-m: 62.5%;
+$font-s: 58%;
+$font-xs: 40%;
+
+$color-gray: gray;
+$color-gray-100: #2a2a2a;
+$color-gray-200: #3a3a3a;
+$color-gray-300: #4a4a4a;
+$color-gray-400: #5a5a5a;
+$color-gray-500: #9e9e9e;
+$color-gray-600: #b0b0b0;
+
+$primary: #3f51b5;
+$primary-light: #7986cb;
+$primary-pale: #c5cae9;
+$primary-thin: #e8eaf6;
+$success: $primary;
+$error: #f44336;
+$warning: #ff9800;
+$info: #8bc34a;
+
+$background-color-gray: #1e1e1e;
+
+$space-xl: 32px;
+$space-l: 16px;
+$space-m: 8px;
+$space-s: 4px;
+$space-xs: 2px;
+
+// media query
+$breakpoints: (
+  'sm': 'screen and (max-width: 599px)',
+  'md': 'screen and (max-width: 768px)',
+  'lg': 'screen and (max-width: 1000px)',
+  'xl': 'screen and (min-width: 1001px)',
+) !default;
+@mixin mq($breakpoint: md) {
+  @media #{map.get($breakpoints, $breakpoint)} {
+    @content;
+  }
+}

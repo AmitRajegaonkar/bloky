@@ -1,0 +1,7 @@
+@use '../../../variables';
+
+.holdkey-desc {
+  font-size: 0.8rem;
+  margin-bottom: variables.$space-m;
+  color: variables.$color-gray-600;
+}

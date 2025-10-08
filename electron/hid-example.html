@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HID Device Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        #deviceList {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        .device-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: white;
+            border-radius: 3px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HID Device Example</h1>
+        
+        <div id="status" class="status info">
+            Checking HID support...
+        </div>
+
+        <div>
+            <button id="requestDevice" disabled>Request HID Device</button>
+            <button id="getDevices" disabled>Get Available Devices</button>
+            <button id="connectDevice" disabled>Connect to Device</button>
+            <button id="disconnectDevice" disabled>Disconnect Device</button>
+        </div>
+
+        <div id="deviceList"></div>
+
+        <div id="dataOutput">
+            <h3>Device Data:</h3>
+            <pre id="dataDisplay"></pre>
+        </div>
+    </div>
+
+    <script>
+        let selectedDevice = null;
+        const statusDiv = document.getElementById('status');
+        const deviceListDiv = document.getElementById('deviceList');
+        const dataDisplay = document.getElementById('dataDisplay');
+        const requestBtn = document.getElementById('requestDevice');
+        const getDevicesBtn = document.getElementById('getDevices');
+        const connectBtn = document.getElementById('connectDevice');
+        const disconnectBtn = document.getElementById('disconnectDevice');
+
+        // Check HID support
+        function checkHIDSupport() {
+            console.log('Checking HID support...');
+            console.log('navigator:', typeof navigator);
+            console.log('navigator.hid:', typeof navigator !== 'undefined' ? 'hid' in navigator : 'navigator undefined');
+            
+            if (typeof navigator !== 'undefined' && 'hid' in navigator) {
+                updateStatus('HID is supported!', 'success');
+                requestBtn.disabled = false;
+                getDevicesBtn.disabled = false;
+                
+                // Check if we can access the HID API
+                try {
+                    console.log('HID API available:', navigator.hid);
+                    console.log('getDevices method:', typeof navigator.hid.getDevices);
+                    console.log('requestDevice method:', typeof navigator.hid.requestDevice);
+                } catch (error) {
+                    console.error('Error accessing HID API:', error);
+                    updateStatus('HID API error: ' + error.message, 'error');
+                }
+            } else {
+                updateStatus('HID is not supported in this environment', 'error');
+                console.error('HID not available. Navigator:', navigator);
+            }
+        }
+
+        function updateStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function updateDeviceList(devices) {
+            deviceListDiv.innerHTML = '';
+            if (devices.length === 0) {
+                deviceListDiv.innerHTML = '<p>No HID devices found</p>';
+                return;
+            }
+
+            devices.forEach((device, index) => {
+                const deviceDiv = document.createElement('div');
+                deviceDiv.className = 'device-item';
+                deviceDiv.innerHTML = `
+                    <strong>Device ${index + 1}:</strong><br>
+                    Product Name: ${device.productName || 'Unknown'}<br>
+                    Vendor ID: 0x${device.vendorId.toString(16).toUpperCase()}<br>
+                    Product ID: 0x${device.productId.toString(16).toUpperCase()}<br>
+                    <button onclick="selectDevice(${index})">Select</button>
+                `;
+                deviceDiv.device = device;
+                deviceListDiv.appendChild(deviceDiv);
+            });
+        }
+
+        function selectDevice(index) {
+            const deviceDiv = deviceListDiv.children[index];
+            selectedDevice = deviceDiv.device;
+            connectBtn.disabled = false;
+            updateStatus(`Selected device: ${selectedDevice.productName || 'Unknown'}`, 'info');
+        }
+
+        // Request HID device
+        requestBtn.addEventListener('click', async () => {
+            try {
+                updateStatus('Requesting HID device...', 'info');
+                console.log('Requesting HID device with empty filters...');
+                
+                const devices = await navigator.hid.requestDevice({
+                    filters: [] // Empty filters to show all devices
+                });
+                
+                console.log('Devices returned:', devices);
+                
+                if (devices.length > 0) {
+                    updateDeviceList(devices);
+                    updateStatus(`Found ${devices.length} device(s)`, 'success');
+                } else {
+                    updateStatus('No devices selected', 'info');
+                }
+            } catch (error) {
+                console.error('Error requesting device:', error);
+                updateStatus(`Error requesting device: ${error.message}`, 'error');
+            }
+        });
+
+        // Get available devices
+        getDevicesBtn.addEventListener('click', async () => {
+            try {
+                updateStatus('Getting available devices...', 'info');
+                const devices = await navigator.hid.getDevices();
+                updateDeviceList(devices);
+                updateStatus(`Found ${devices.length} connected device(s)`, 'success');
+            } catch (error) {
+                updateStatus(`Error getting devices: ${error.message}`, 'error');
+            }
+        });
+
+        // Connect to selected device
+        connectBtn.addEventListener('click', async () => {
+            if (!selectedDevice) {
+                updateStatus('Please select a device first', 'error');
+                return;
+            }
+
+            try {
+                updateStatus('Connecting to device...', 'info');
+                await selectedDevice.open();
+                updateStatus('Connected to device!', 'success');
+                disconnectBtn.disabled = false;
+                connectBtn.disabled = true;
+
+                // Listen for input reports
+                selectedDevice.addEventListener('inputreport', (event) => {
+                    const data = new Uint8Array(event.data.buffer);
+                    dataDisplay.textContent += `Input Report: ${Array.from(data).map(b => b.toString(16).padStart(2, '0')).join(' ')}\n`;
+                    dataDisplay.scrollTop = dataDisplay.scrollHeight;
+                });
+
+            } catch (error) {
+                updateStatus(`Error connecting to device: ${error.message}`, 'error');
+            }
+        });
+
+        // Disconnect device
+        disconnectBtn.addEventListener('click', async () => {
+            if (!selectedDevice) return;
+
+            try {
+                await selectedDevice.close();
+                updateStatus('Device disconnected', 'info');
+                disconnectBtn.disabled = true;
+                connectBtn.disabled = false;
+                selectedDevice = null;
+            } catch (error) {
+                updateStatus(`Error disconnecting device: ${error.message}`, 'error');
+            }
+        });
+
+        // Initialize
+        checkHIDSupport();
+    </script>
+</body>
+</html>

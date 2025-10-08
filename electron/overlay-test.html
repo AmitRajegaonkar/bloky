@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSD Overlay Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OSD Overlay Test</h1>
+        
+        <div class="info">
+            This page demonstrates how to show the keyboards div from http://localhost:3000/configure as an OSD overlay.
+        </div>
+
+        <div>
+            <button onclick="showKeyboardsOverlay()">Show Keyboards OSD</button>
+            <button onclick="closeOverlay()">Close Overlay</button>
+            <button onclick="refreshOverlay()">Refresh Overlay Content</button>
+        </div>
+
+        <div class="info">
+            <h3>How it works:</h3>
+            <ul>
+                <li>Click "Show Keyboards OSD" to create an overlay window</li>
+                <li>The overlay extracts content from the &lt;div class="keyboards"&gt; on the configure page</li>
+                <li>The overlay is always on top and transparent</li>
+                <li>Click the × button on the overlay to close it</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function showKeyboardsOverlay() {
+            try {
+                await window.electronAPI.showKeyboardsOverlay();
+                console.log('Keyboards overlay shown');
+            } catch (error) {
+                console.error('Error showing overlay:', error);
+                alert('Error showing overlay: ' + error.message);
+            }
+        }
+
+        async function closeOverlay() {
+            try {
+                await window.electronAPI.closeOverlay();
+                console.log('Overlay closed');
+            } catch (error) {
+                console.error('Error closing overlay:', error);
+            }
+        }
+
+        async function refreshOverlay() {
+            try {
+                const content = await window.electronAPI.extractKeyboardsContent();
+                await window.electronAPI.updateOverlayContent(content);
+                console.log('Overlay content refreshed');
+            } catch (error) {
+                console.error('Error refreshing overlay:', error);
+            }
+        }
+
+        // Check if we're in Electron
+        if (typeof window.electronAPI === 'undefined') {
+            document.body.innerHTML = '<div class="container"><h1>Error</h1><p>This page must be run in Electron to access the overlay functionality.</p></div>';
+        }
+    </script>
+</body>
+</html>

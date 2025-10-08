@@ -1,0 +1,13 @@
+@use '../../../../variables';
+
+.connection-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.paper {
+  background-color: #1e1e1e;
+  border: '2px solid #000';
+  box-shadow: 5px;
+  padding: variables.$space-m;
+}
